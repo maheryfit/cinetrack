@@ -1,0 +1,49 @@
+:root {
+  // Dark mode (default)
+  --color-background: #0B0F14;
+  --color-surface: #121821;
+  --color-surface-elevated: #1A2330;
+  --color-border: #2B3647;
+  
+  --color-text-primary: #E8EDF2;
+  --color-text-secondary: #A8B3C2;
+  --color-text-muted: #7F8A99;
+  
+  --color-brand-teal: #1F8A92;
+  --color-brand-teal-hover: #25A0A4;
+  --color-teal-layer: rgba(31, 138, 146, 0.18);
+  
+  --color-accent-amber: #F3A712;
+  --color-amber-layer: rgba(243, 167, 18, 0.18);
+  
+  --color-success: #4FA36C;
+  --color-error: #D45C7A;
+  
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+  
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  
+  --transition-fast: 0.15s ease-in-out;
+  --transition-base: 0.3s ease-in-out;
+  --transition-slow: 0.5s ease-in-out;
+}
+
+[data-theme="light"] {
+  --color-background: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #E9EEF4;
+  --color-border: #D5DDE7;
+  
+  --color-text-primary: #111827;
+  --color-text-secondary: #5B6472;
+  --color-text-muted: #7B8794;
+  
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+}

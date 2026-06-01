@@ -1,0 +1,414 @@
+{
+  "info": {
+    "_postman_id": "5f860048-31ef-4105-ba9e-6dbd4db513dc",
+    "name": "backend  react project",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "26579885",
+    "_collection_link": "https://go.postman.co/collection/26579885-5f860048-31ef-4105-ba9e-6dbd4db513dc?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (alice)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data.access_token) {",
+                  "  pm.environment.set('token', json.data.access_token);",
+                  "  console.log('Token sauvegardé automatiquement');",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (bob)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data.access_token) {",
+                  "  pm.collectionVariables.set('token', json.data.access_token);",
+                  "  console.log('Token sauvegardé automatiquement');",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"bob@example.com\",\n  \"password\": \"bob123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"mahery\",\r\n  \"email\": \"mahery@test.com\",\r\n  \"password\": \"MonMotDePasseSecurise123\",\r\n  \"gender\": \"male\",\r\n  \"birth_date\": \"2000-01-01\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "library",
+      "item": [
+        {
+          "name": "Find All",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get filters libraries by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/library?status=watched",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "watched"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get filters libraries by note",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/library?min_rating=9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "min_rating",
+                  "value": "9"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add movie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "if(json.success){\r",
+                  "    pm.environment.set('current_library',json.data.tmdb_id)\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"tmdb_id\": 560,\r\n    \"status\": \"watched\",\r\n    \"tmdb_data\": {\r\n        \"title\": \"Kalanoro\",\r\n        \"poster_path\": \"/pB8BM79JsS0vS9UvP3S8VE1STvV.jpg\",\r\n        \"genres\": [\"Romance\"],\r\n        \"runtime\": 138\r\n    }\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete entry",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library/:tmdbId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                ":tmdbId"
+              ],
+              "variable": [
+                {
+                  "key": "tmdbId",
+                  "value": "{{current_library}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "tmbd",
+      "item": [
+        {
+          "name": "search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/search?q=Inception",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Inception"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get movie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/542438",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "542438"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get movie credits",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/542438/credits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "542438",
+                "credits"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

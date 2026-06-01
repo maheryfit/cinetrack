@@ -1,0 +1,43 @@
+.community-section {
+  &__feed {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__activity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background-color: var(--color-surface);
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    transition: transform var(--transition-fast);
+
+    &:hover {
+      transform: translateX(4px);
+      border-color: var(--color-brand-teal);
+    }
+  }
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+  }
+
+  &__details {
+    p {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__time {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+}

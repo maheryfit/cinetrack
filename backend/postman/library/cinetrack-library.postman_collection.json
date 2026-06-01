@@ -1,0 +1,1329 @@
+{
+  "info": {
+    "name": "CineTrack — Library Feature",
+    "_postman_id": "cinetrack-library-v1",
+    "description": "Collection complète pour tester les endpoints Library, Historic Movie et Genres de CineTrack.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "YOUR_JWT_TOKEN_HERE",
+      "type": "string"
+    },
+    {
+      "key": "libraryId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "tmdbId",
+      "value": "27205",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Login (obtenir le token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Login OK', () => pm.response.to.have.status(200));",
+                  "if (json.data && json.data.access_token) {",
+                  "  pm.environment.set('token', json.data.access_token);",
+                  "  pm.collectionVariables.set('token', json.data.access_token);",
+                  "  console.log('Token saved.');",
+                  "} else {",
+                  "  console.error('Token not found in response:', JSON.stringify(json));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@cinetrack.com\",\n  \"password\": \"Test1234!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📚 Library",
+      "item": [
+        {
+          "name": "POST — Ajouter un film",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imdbMovieId\": \"tt1375666\",\n  \"statut\": \"vu\",\n  \"rating\": 9,\n  \"review\": \"Un chef-d'œuvre absolu de la science-fiction.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ]
+            },
+            "description": "Ajoute The Matrix (tt1375666) à la bibliothèque de l'utilisateur connecté. Le backend résout l'imdbMovieId via TMDB et stocke le snapshot localement."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const movieId = 'tt' + Date.now().toString().slice(-7);",
+                  "pm.environment.set('testMovieId', movieId);",
+                  "pm.collectionVariables.set('testMovieId', movieId);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('success true', () => pm.expect(json.success).to.be.true);",
+                  "if (json.data && json.data.id) {",
+                  "  pm.environment.set('libraryId', json.data.id);",
+                  "  pm.collectionVariables.set('libraryId', json.data.id);",
+                  "  console.log('libraryId saved:', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — Duplicate (doit échouer 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imdbMovieId\": \"tt1375666\",\n  \"statut\": \"vu\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ]
+            },
+            "description": "Doit retourner 400 — Film déjà dans la bibliothèque."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 (duplicate)', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Liste complète",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has items array', () => pm.expect(json.data.items).to.be.an('array'));",
+                  "pm.test('Has pagination', () => pm.expect(json.data).to.have.property('totalPages'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Filtrer par statut (vu)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?page=1&limit=20&statut=vu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "statut",
+                  "value": "vu"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET — Filtrer par genre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?genre=Action&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "genre",
+                  "value": "Action"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET — Filtrer par année",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?year=1999&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "1999"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET — Recherche full-text",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?search=matrix&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "matrix"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET — TMDB top_rated",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?tmdbCategory=top_rated&sortOrder=desc&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "tmdbCategory",
+                  "value": "top_rated"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET — TMDB popular",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?tmdbCategory=popular&sortOrder=desc&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "tmdbCategory",
+                  "value": "popular"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET — Filtres combinés",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library?page=1&limit=20&statut=vu&genre=Action&year=1999&search=matrix&tmdbCategory=top_rated&sortBy=dateAjout&sortOrder=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "statut",
+                  "value": "vu"
+                },
+                {
+                  "key": "genre",
+                  "value": "Action"
+                },
+                {
+                  "key": "year",
+                  "value": "1999"
+                },
+                {
+                  "key": "search",
+                  "value": "matrix"
+                },
+                {
+                  "key": "tmdbCategory",
+                  "value": "top_rated"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "dateAjout"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": "Exemple complet avec tous les filtres combinés — cf. Implementation-library-feature.md §query examples."
+          }
+        },
+        {
+          "name": "PUT — Modifier rating & review",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 10,\n  \"review\": \"Révision après un second visionnage — intemporel.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library/{{libraryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "{{libraryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Modifier avec statut inclus",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 7,\n  \"review\": \"Bien mais pas exceptionnel.\",\n  \"statut\": \"abandonne\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library/{{libraryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "{{libraryId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH — Changer statut (en_cours)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"en_cours\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library/{{libraryId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "{{libraryId}}",
+                "status"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH — Changer statut (a_voir)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"a_voir\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library/{{libraryId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "{{libraryId}}",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH — Statut invalide (doit échouer 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statut\": \"INVALID_STATUS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/library/{{libraryId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "{{libraryId}}",
+                "status"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 (invalid enum)', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE — Supprimer l'entrée",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library/{{libraryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "{{libraryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE — Entrée inexistante (doit échouer 404)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/library/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library",
+                "99999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🕐 Historic Movie",
+      "item": [
+        {
+          "name": "POST — Enregistrer un visionnage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imdbMovieId\": \"tt1375666\",\n  \"duration\": 136\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/historic-movie",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "historic-movie"
+              ]
+            },
+            "description": "Enregistre un événement de visionnage pour The Matrix (136 min)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has id', () => pm.expect(json.data).to.have.property('id'));",
+                  "pm.test('Has duration', () => pm.expect(json.data.duration).to.equal(136));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — Duration manquante (doit échouer 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imdbMovieId\": \"tt1375666\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/historic-movie",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "historic-movie"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 (missing duration)', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — Duration négative (doit échouer 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imdbMovieId\": \"tt1375666\",\n  \"duration\": -10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/historic-movie",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "historic-movie"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 (negative duration)', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Historique (page 1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/historic-movie?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "historic-movie"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Has items array', () => pm.expect(json.data.items).to.be.an('array'));",
+                  "pm.test('Has totalPages', () => pm.expect(json.data).to.have.property('totalPages'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🎬 Genres TMDB",
+      "item": [
+        {
+          "name": "GET — Liste des genres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/genres/movies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "movies"
+              ]
+            },
+            "description": "Endpoint public — retourne la liste des genres TMDB. Mise en cache côté serveur."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success true', () => pm.expect(json.success).to.be.true);",
+                  "pm.test('data is array', () => pm.expect(json.data).to.be.an('array'));",
+                  "pm.test('First genre has id and name', () => {",
+                  "  pm.expect(json.data[0]).to.have.property('id');",
+                  "  pm.expect(json.data[0]).to.have.property('name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔑 Auth — Accès non autorisé",
+      "item": [
+        {
+          "name": "GET /library sans token (doit échouer 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/library",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "library"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 (no token)', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /historic-movie sans token (doit échouer 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imdbMovieId\": \"tt1375666\",\n  \"duration\": 136\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/historic-movie",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "historic-movie"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 401 (no token)', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "🔍 TMDB — Recherche & Détail",
+      "item": [
+        {
+          "name": "GET — Rechercher un film",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/search?q=inception&page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "inception"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Recherche TMDB enrichie — chaque résultat indique si le film est déjà dans la bibliothèque de l'utilisateur (`in_library`, `user_status`, `user_rating`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success true', () => pm.expect(json.success).to.be.true);",
+                  "pm.test('results is array', () => pm.expect(json.data.results).to.be.an('array'));",
+                  "pm.test('total_pages present', () => pm.expect(json.data).to.have.property('total_pages'));",
+                  "const first = json.data.results[0];",
+                  "if (first) {",
+                  "  pm.test('each result has in_library flag', () => pm.expect(first).to.have.property('in_library'));",
+                  "  pm.environment.set('tmdbId', first.id);",
+                  "  pm.collectionVariables.set('tmdbId', first.id);",
+                  "  console.log('tmdbId saved:', first.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Recherche sans query (doit échouer 400)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "search"
+              ]
+            },
+            "description": "Retourne 400 si le paramètre `q` est absent."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 (missing q)', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Détail d'un film (par tmdbId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/{{tmdbId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "{{tmdbId}}"
+              ]
+            },
+            "description": "Retourne le détail complet d'un film TMDB (titre, synopsis, genres, runtime, vote_average, tagline…). `tmdbId` est rempli automatiquement après la recherche."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success true', () => pm.expect(json.success).to.be.true);",
+                  "pm.test('data has id', () => pm.expect(json.data).to.have.property('id'));",
+                  "pm.test('data has title', () => pm.expect(json.data).to.have.property('title'));",
+                  "pm.test('data has genres', () => pm.expect(json.data.genres).to.be.an('array'));",
+                  "pm.test('data has runtime', () => pm.expect(json.data).to.have.property('runtime'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Détail tmdbId fixe (Inception 27205)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/27205",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "27205"
+              ]
+            },
+            "description": "Détail d'Inception (tmdbId=27205) — utile pour tester indépendamment de la recherche."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Film = Inception', () => pm.expect(json.data.title).to.include('Inception'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — tmdbId invalide (doit échouer 400)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "abc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 (invalid id)', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Casting d'un film (credits, public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tmdb/movie/27205/credits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tmdb",
+                "movie",
+                "27205",
+                "credits"
+              ]
+            },
+            "description": "Retourne le top 10 du casting. Endpoint public — pas de token requis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('cast is array', () => pm.expect(json.data.cast).to.be.an('array'));",
+                  "pm.test('max 10 actors', () => pm.expect(json.data.cast.length).to.be.at.most(10));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "📊 Stats",
+      "item": [
+        {
+          "name": "GET — Statistiques utilisateur",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats"
+              ]
+            },
+            "description": "Retourne les statistiques détaillées du dashboard de l'utilisateur (progression temps de visionnage, distribution par genre, progression de la bibliothèque)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('success true', () => pm.expect(json.success).to.be.true);",
+                  "pm.test('has watch_time progression', () => pm.expect(json.data.watch_time).to.have.property('progression'));",
+                  "pm.test('has library_movies progression', () => pm.expect(json.data.library_movies).to.have.property('progression'));",
+                  "pm.test('has by_month array', () => pm.expect(json.data.by_month).to.be.an('array'));",
+                  "pm.test('has by_genre array', () => pm.expect(json.data.by_genre).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

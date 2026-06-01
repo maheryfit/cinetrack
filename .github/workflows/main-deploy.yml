@@ -1,0 +1,49 @@
+name: CD
+on:
+  workflow_run:
+    workflows: ["CI"]
+    branches: [master]
+    types:
+      - completed
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Heroku CLI
+        run: curl https://cli-assets.heroku.com/install.sh | sh
+
+      - name: Set Heroku Stack to Container
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: heroku stack:set container -a ${{ secrets.HEROKU_APP_NAME }}
+
+      # OPTIMISATION CD : Suppression de l'ancienne image avant le nouveau build
+      # Cela libère de l'espace sur le registre Heroku et évite les conflits de cache
+      - name: Purge old Docker image from Heroku Registry
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          echo "Tentative de suppression de l'ancienne image..."
+          # On utilise l'API Heroku pour supprimer l'ancienne release Docker
+          # La commande peut échouer si aucune image n'existe encore (premier déploiement)
+          heroku container:rm web -a ${{ secrets.HEROKU_APP_NAME }} || echo "Aucune ancienne image à supprimer (premier déploiement ?)"
+
+      - name: Login to Heroku Container Registry
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: heroku container:login
+
+      - name: Build and Push Docker Image
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: heroku container:push web -a ${{ secrets.HEROKU_APP_NAME }}
+
+      - name: Release to Heroku
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: heroku container:release web -a ${{ secrets.HEROKU_APP_NAME }}

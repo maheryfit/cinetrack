@@ -1,0 +1,191 @@
+@use '../../../styles/abstracts/variables' as *;
+
+.auth-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.auth-main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem 1rem;
+    position: relative;
+    background: radial-gradient(circle at center, var(--color-surface-elevated) 0%, var(--color-background) 70%);
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60vw;
+        height: 60vw;
+        background: radial-gradient(circle, var(--color-teal-layer) 0%, transparent 60%);
+        filter: blur(60px);
+        opacity: 0.5;
+        pointer-events: none;
+    }
+}
+
+.auth-card {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    min-width: 420px; // prevents it from being too narrow on login (single-column)
+    max-width: 90vw; 
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.auth-logo {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-brand-teal);
+    letter-spacing: -0.02em;
+    text-align: center;
+}
+
+.auth-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    letter-spacing: -0.01em;
+    text-align: center;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.auth-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+
+    // @media (max-width: 480px) {
+    //     grid-template-columns: 1fr;
+    // }
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+    }
+
+    input {
+        padding: 0.7rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--color-text-primary);
+        background: var(--color-surface-elevated);
+        outline: none;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+        &::placeholder {
+            color: var(--color-text-muted);
+        }
+
+        &:focus {
+            border-color: var(--color-brand-teal);
+            box-shadow: 0 0 0 3px var(--color-teal-layer);
+        }
+    }
+
+    select {
+        padding: 0.7rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--color-text-primary);
+        background: var(--color-surface-elevated);
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237F8A99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+        option {
+            background: var(--color-surface);
+            color: var(--color-text-primary);
+        }
+
+        &:focus {
+            border-color: var(--color-brand-teal);
+            box-shadow: 0 0 0 3px var(--color-teal-layer);
+        }
+    }
+}
+
+.auth-error {
+    font-size: 0.875rem;
+    color: var(--color-error);
+    background: rgba(212, 92, 122, 0.12);
+    border: 1px solid rgba(212, 92, 122, 0.3);
+    border-radius: var(--radius-md);
+    padding: 0.6rem 0.875rem;
+}
+
+.auth-btn {
+    margin-top: 0.25rem;
+    padding: 0.8rem 1.5rem;
+    background-color: var(--color-brand-teal);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
+
+    &:hover:not(:disabled) {
+        background-color: var(--color-brand-teal-hover);
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+}
+
+.auth-link {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-align: center;
+
+    a {
+        color: var(--color-brand-teal);
+        font-weight: 500;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--color-brand-teal-hover);
+            text-decoration: underline;
+        }
+    }
+}

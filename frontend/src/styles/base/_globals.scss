@@ -1,0 +1,33 @@
+@use '../abstracts/variables' as *;
+
+body {
+  background-color: var(--color-background);
+  transition: background-color var(--transition-base), color var(--transition-base);
+  
+  /* Hide scrollbar for IE, Edge and Firefox */
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+body::-webkit-scrollbar {
+  display: none;
+}
+
+.container {
+  max-width: $max-width;
+  margin: 0 auto;
+  padding: 0 $padding-x;
+  
+  @media (max-width: $bp-tablet) {
+    padding: 0 $padding-x-mobile;
+  }
+}
+
+.section {
+  padding: 5rem 0;
+  
+  @media (max-width: $bp-tablet) {
+    padding: 3rem 0;
+  }
+}

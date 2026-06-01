@@ -1,0 +1,29 @@
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: var(--error);
+    text-align: center;
+
+    &__icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    &__retry {
+        margin-top: 1rem;
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: 1px solid var(--error);
+        color: var(--error);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background: rgba(212, 92, 122, 0.1);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+.section-heading {
+  margin-bottom: 3rem;
+  
+  h2 {
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    font-size: 1.125rem;
+    max-width: 600px;
+  }
+  
+  &--centered {
+    text-align: center;
+    
+    p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+}
